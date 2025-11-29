@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Wellness Portal</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚕️</text></svg>">
+    <style>
+        /*
+        =======================================
+        CSS: General & Layout
+        =======================================
+        */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --background-color: #f8f9fa;
+            --card-background: #ffffff;
+            --text-color: #343a40;
+            --sidebar-width: 250px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* Authentication View */
+        #auth-view {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--primary-color);
+        }
+
+        .auth-container {
+            background-color: var(--card-background);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .auth-container h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+        }
+
+        .auth-container input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            transition: border-color 0.3s;
+        }
+
+        .auth-container input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .auth-container button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .auth-container button:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        .auth-container p {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .auth-container a {
+            color: var(--primary-color);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .auth-container a:hover {
+            text-decoration: underline;
+        }
+
+        /* Application View */
+        #app-view {
+            display: none;
+            grid-template-columns: var(--sidebar-width) 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: var(--card-background);
+            color: var(--text-color);
+            padding: 20px 0;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .sidebar h3 {
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+            width: 100%;
+        }
+
+        .sidebar nav ul li {
+            width: 100%;
+        }
+
+        .sidebar nav ul li a {
+            display: flex;
+            align-items: center;
+            padding: 15px 30px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .sidebar nav ul li a i {
+            margin-right: 10px;
+        }
+
+        .sidebar nav ul li a:hover,
+        .sidebar nav ul li a.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            background-color: var(--card-background);
+            padding: 15px 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+
+        .logout-btn {
+            padding: 8px 15px;
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+
+        /* Page Content */
+        .page-content {
+            padding: 30px;
+            flex-grow: 1;
+        }
+
+        .page-section {
+            display: none; /* Controlled by JS */
+            margin-bottom: 40px;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            border-bottom: 3px solid #eee;
+            padding-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        /* Card Component */
+        .card {
+            background-color: var(--card-background);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Grid Layouts */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        /* Specific Component Styles */
+
+        /* Home Page */
+        .home-banner {
+            background: linear-gradient(135deg, var(--primary-color), #4CAF50);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .home-banner h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .home-tip-card {
+            display: flex;
+            align-items: center;
+        }
+
+        .home-tip-card img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 15px;
+        }
+
+        .home-tip-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        /* Doctors Page */
+        .doctor-card {
+            text-align: center;
+        }
+
+        .doctor-card img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .doctor-card h4 {
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        .doctor-card p {
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        .doctor-card button {
+            background-color: var(--success-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .doctor-card button:hover {
+            background-color: #1e7e34;
+        }
+
+        /* Resources & Diet Plans */
+        .resource-card img, .diet-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .resource-card h4, .diet-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        /* Appointments Page */
+        .appointments-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .appointment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .appointment-item:last-child {
+            border-bottom: none;
+        }
+        
+        .appointment-details span {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .appointment-details strong {
+            color: var(--primary-color);
+        }
+        
+        .cancel-btn {
+            background-color: var(--danger-color);
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .cancel-btn:hover {
+            background-color: #c82333;
+        }
+        
+        .no-appointments {
+            text-align: center;
+            color: var(--secondary-color);
+            padding: 20px;
+        }
+
+        /* Customer Care */
+        .support-info {
+            background-color: #e9f5ff;
+            border-left: 5px solid var(--primary-color);
+            padding: 30px;
+            border-radius: 8px;
+        }
+
+        .support-info p {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .support-info img {
+            width: 100%;
+            max-height: 250px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        /* Modal for Booking */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            background-color: var(--card-background);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #000;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .modal-content input, .modal-content select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px 0;
+            display: inline-block;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .modal-content button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .modal-content button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Notification Styling */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--success-color);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            z-index: 1001;
+            display: none;
+            transition: opacity 0.5s, transform 0.5s;
+            opacity: 0;
+            transform: translateX(100%);
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Font Awesome Icons - Simulated */
+        .fa-home::before { content: '🏠'; margin-right: 5px; }
+        .fa-user-md::before { content: '🧑‍⚕️'; margin-right: 5px; }
+        .fa-book::before { content: '📚'; margin-right: 5px; }
+        .fa-utensils::before { content: '🍎'; margin-right: 5px; }
+        .fa-calendar-check::before { content: '📅'; margin-right: 5px; }
+        .fa-headset::before { content: '📞'; margin-right: 5px; }
+        .fa-sign-out-alt::before { content: '🚪'; }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            #app-view {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none; /* Hide sidebar on small screens initially */
+                width: 100%;
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                z-index: 900;
+                padding-top: 60px; /* Space for top-nav */
+            }
+
+            .main-content {
+                width: 100%;
+            }
+
+            .top-nav {
+                padding: 15px 20px;
+            }
+
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="auth-view">
+        <div class="auth-container">
+            <h2 id="auth-title">Login</h2>
+            <form id="auth-form">
+                <input type="text" id="auth-username" placeholder="Username" required>
+                <input type="email" id="auth-email" placeholder="Email (for Signup)" style="display:none;">
+                <input type="password" id="auth-password" placeholder="Password" required>
+                <button type="submit" id="auth-button">Login</button>
+            </form>
+            <p id="auth-switch">
+                Don't have an account? <a onclick="toggleAuthMode()">Sign Up</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="app-view">
+
+        <aside class="sidebar">
+            <h3>⚕️ Wellness Portal</h3>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-page="home"><i class="fa-home"></i> Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="doctors"><i class="fa-user-md"></i> Doctors</a></li>
+                    <li><a href="#" class="nav-link" data-page="resources"><i class="fa-book"></i> Resources</a></li>
+                    <li><a href="#" class="nav-link" data-page="diet-plans"><i class="fa-utensils"></i> Diet Plans</a></li>
+                    <li><a href="#" class="nav-link" data-page="appointments"><i class="fa-calendar-check"></i> Appointments</a></li>
+                    <li><a href="#" class="nav-link" data-page="support"><i class="fa-headset"></i> Support</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <div class="main-content">
+            <header class="top-nav">
+                <span class="welcome-text" id="welcome-message">Welcome, Student!</span>
+                <button class="logout-btn" onclick="logout()">Logout <i class="fa-sign-out-alt"></i></button>
+            </header>
+
+            <main class="page-content">
+
+                <section id="home" class="page-section active">
+                    <div class="home-banner">
+                        <h1>Your Wellness Journey Starts Here</h1>
+                        <p>Track your health, book appointments, and access valuable resources.</p>
+                    </div>
+
+                    <h2>Wellness Tips for Students</h2>
+                    <div class="grid-container">
+                        <div class="card home-tip-card">
+                            <img src="https://picsum.photos/100/100?random=1" alt="Sleep">
+                            <div>
+                                <h4>Prioritize Sleep</h4>
+                                <p>Aim for 7-9 hours of quality sleep to boost focus and mood.</p>
+                            </div>
+                        </div>
+                        <div class="card home-tip-card">
+                            <img src="https://picsum.photos/100/100?random=2" alt="Hydration">
+                            <div>
+                                <h4>Stay Hydrated</h4>
+                                <p>Drinking enough water can improve energy levels and cognition.</p>
+                            </div>
+                        </div>
+                        <div class="card home-tip-card">
+                            <img src="https://picsum.photos/100/100?random=3" alt="Exercise">
+                            <div>
+                                <h4>Move Daily</h4>
+                                <p>A short walk or workout significantly reduces stress and anxiety.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="doctors" class="page-section">
+                    <h2>Find a Wellness Professional</h2>
+                    <div class="grid-container" id="doctors-list">
+                        </div>
+
+                    <div id="booking-modal" class="modal">
+                        <div class="modal-content">
+                            <span class="close-btn" onclick="closeModal('booking-modal')">&times;</span>
+                            <h3>Book Appointment</h3>
+                            <p>Booking with: <strong id="modal-doctor-name"></strong></p>
+                            <form id="booking-form">
+                                <label for="booking-date">Date:</label>
+                                <input type="date" id="booking-date" required>
+
+                                <label for="booking-time">Time:</label>
+                                <select id="booking-time" required>
+                                    <option value="">Select Time</option>
+                                    <option value="9:00 AM">9:00 AM</option>
+                                    <option value="10:00 AM">10:00 AM</option>
+                                    <option value="11:00 AM">11:00 AM</option>
+                                    <option value="2:00 PM">2:00 PM</option>
+                                    <option value="3:00 PM">3:00 PM</option>
+                                </select>
+
+                                <label for="booking-reason">Reason for Visit:</label>
+                                <input type="text" id="booking-reason" placeholder="e.g., General Checkup" required>
+
+                                <input type="hidden" id="modal-doctor-id">
+                                <button type="submit">Confirm Booking</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="resources" class="page-section">
+                    <h2>Health & Wellness Resources</h2>
+                    <div class="grid-container">
+                        <div class="card resource-card">
+                            <img src="https://picsum.photos/300/200?random=4" alt="Stress Management">
+                            <h4>Stress Management Techniques</h4>
+                            <p>Learn deep breathing exercises and time management tips to handle academic pressure effectively.</p>
+                            <a href="#" style="color: var(--primary-color);">Read More &rarr;</a>
+                        </div>
+                        <div class="card resource-card">
+                            <img src="https://picsum.photos/300/200?random=5" alt="Mindfulness">
+                            <h4>Introduction to Mindfulness</h4>
+                            <p>Simple daily practices to improve your focus, reduce rumination, and promote emotional balance.</p>
+                            <a href="#" style="color: var(--primary-color);">Read More &rarr;</a>
+                        </div>
+                        <div class="card resource-card">
+                            <img src="https://picsum.photos/300/200?random=6" alt="Nutrition Basics">
+                            <h4>Basic Nutrition Guide</h4>
+                            <p>Tips for balanced meals, healthy snacking, and avoiding common pitfalls of student diets.</p>
+                            <a href="#" style="color: var(--primary-color);">Read More &rarr;</a>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="diet-plans" class="page-section">
+                    <h2>Fuel Your Body: Sample Diet Plans</h2>
+                    <div class="grid-container">
+                        <div class="card diet-card">
+                            <img src="https://picsum.photos/300/200?random=7" alt="Brain Food">
+                            <h4>Focus-Boosting Meal Plan (7 Days)</h4>
+                            <p>Meals rich in Omega-3s and antioxidants, designed to enhance cognitive function during study periods.</p>
+                            <a href="#" style="color: var(--primary-color);">View Plan &rarr;</a>
+                        </div>
+                        <div class="card diet-card">
+                            <img src="https://picsum.photos/300/200?random=8" alt="Budget Meals">
+                            <h4>Student Budget-Friendly Recipes</h4>
+                            <p>Delicious, nutritious, and easy-to-prepare recipes that won't break the bank.</p>
+                            <a href="#" style="color: var(--primary-color);">View Recipes &rarr;</a>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="appointments" class="page-section">
+                    <h2>My Booked Appointments</h2>
+                    <div class="card">
+                        <ul class="appointments-list" id="my-appointments-list">
+                            <li class="no-appointments">No appointments booked yet.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section id="support" class="page-section">
+                    <h2>Customer Care & Support</h2>
+                    <div class="support-info">
+                        <p>We're here to help you with any questions about the portal, your health data, or appointment scheduling.</p>
+                        
+                        <h4>Contact Information:</h4>
+                        <p><strong>Email:</strong> support@wellnessportal.edu</p>
+                        <p><strong>Phone:</strong> (123) 456-7890 (Mon-Fri, 9am-5pm)</p>
+                        <p><strong>Campus Office:</strong> Student Health Center, Room 101</p>
+                        
+                        <img src="https://picsum.photos/600/250?random=9" alt="Support Team">
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Data Structure for Doctors (Simulated Database)
+        const doctorsData = [
+            { id: 'doc1', name: 'Dr. Emily Carter', specialty: 'General Practitioner', img: 'https://i.pravatar.cc/150?img=1' },
+            { id: 'doc2', name: 'Dr. Marcus Lee', specialty: 'Mental Health Specialist', img: 'https://i.pravatar.cc/150?img=5' },
+            { id: 'doc3', name: 'Dr. Sarah Patel', specialty: 'Nutritionist', img: 'https://i.pravatar.cc/150?img=8' },
+        ];
+
+        let isLoginMode = true;
+        let activeUser = null;
+        let users = JSON.parse(localStorage.getItem('wellness_users')) || [];
+        let appointments = JSON.parse(localStorage.getItem('wellness_appointments')) || [];
+
+        // --- Utility Functions ---
+
+        /** Shows a temporary notification message */
+        function showNotification(message, isSuccess = true) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.backgroundColor = isSuccess ? 'var(--success-color)' : 'var(--danger-color)';
+            
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        /** Saves users/appointments to localStorage */
+        function saveData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        // --- Authentication Logic ---
+
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').textContent = isLoginMode ? 'Login' : 'Sign Up';
+            document.getElementById('auth-button').textContent = isLoginMode ? 'Login' : 'Sign Up';
+            document.getElementById('auth-email').style.display = isLoginMode ? 'none' : 'block';
+            document.getElementById('auth-switch').innerHTML = isLoginMode 
+                ? "Don't have an account? <a onclick='toggleAuthMode()'>Sign Up</a>"
+                : "Already have an account? <a onclick='toggleAuthMode()'>Login</a>";
+        }
+
+        document.getElementById('auth-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('auth-username').value.trim();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+
+            if (isLoginMode) {
+                // Login Logic
+                const user = users.find(u => u.username === username && u.password === password);
+                if (user) {
+                    activeUser = user;
+                    showNotification(`Welcome back, ${username}!`, true);
+                    renderApp();
+                } else {
+                    showNotification('Login failed. Check your username and password.', false);
+                }
+            } else {
+                // Signup Logic
+                if (users.some(u => u.username === username)) {
+                    showNotification('Username already taken. Please choose another.', false);
+                    return;
+                }
+                const newUser = { username, email, password, id: Date.now() };
+                users.push(newUser);
+                saveData('wellness_users', users);
+                showNotification('Signup successful! Please log in.', true);
+                toggleAuthMode(); // Switch back to login
+                document.getElementById('auth-form').reset();
+            }
+        });
+
+        function logout() {
+            activeUser = null;
+            document.getElementById('auth-view').style.display = 'flex';
+            document.getElementById('app-view').style.display = 'none';
+            document.getElementById('auth-form').reset();
+            showNotification('You have been logged out.', true);
+        }
+
+        // --- Application View Logic ---
+
+        function renderApp() {
+            if (!activeUser) return;
+            
+            document.getElementById('auth-view').style.display = 'none';
+            document.getElementById('app-view').style.display = 'grid';
+            document.getElementById('welcome-message').textContent = `Welcome, ${activeUser.username}!`;
+            
+            // Set initial page to Home and render dynamic content
+            switchPage('home');
+            renderDoctors();
+            renderAppointments();
+        }
+
+        function switchPage(pageId) {
+            // Remove active class from all sections
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            // Add active class to the target section
+            document.getElementById(pageId).classList.add('active');
+
+            // Update sidebar active link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`.nav-link[data-page="${pageId}"]`).classList.add('active');
+        }
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                switchPage(this.dataset.page);
+            });
+        });
+
+        // --- Doctors Page Logic ---
+
+        function renderDoctors() {
+            const listContainer = document.getElementById('doctors-list');
+            listContainer.innerHTML = '';
+            
+            doctorsData.forEach(doc => {
+                const docCard = document.createElement('div');
+                docCard.className = 'card doctor-card';
+                docCard.innerHTML = `
+                    <img src="${doc.img}" alt="Avatar of ${doc.name}">
+                    <h4>${doc.name}</h4>
+                    <p>Specialty: <strong>${doc.specialty}</strong></p>
+                    <p>Availability: Mon, Wed, Fri</p>
+                    <button onclick="openBookingModal('${doc.id}', '${doc.name}')">Book Appointment</button>
+                `;
+                listContainer.appendChild(docCard);
+            });
+        }
+
+        function openBookingModal(doctorId, doctorName) {
+            document.getElementById('modal-doctor-id').value = doctorId;
+            document.getElementById('modal-doctor-name').textContent = doctorName;
+            document.getElementById('booking-modal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        document.getElementById('booking-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const doctorId = document.getElementById('modal-doctor-id').value;
+            const date = document.getElementById('booking-date').value;
+            const time = document.getElementById('booking-time').value;
+            const reason = document.getElementById('booking-reason').value;
+            
+            const doctor = doctorsData.find(d => d.id === doctorId);
+            
+            const newAppointment = {
+                id: Date.now(),
+                userId: activeUser.id,
+                doctorName: doctor.name,
+                specialty: doctor.specialty,
+                date,
+                time,
+                reason
+            };
+
+            appointments.push(newAppointment);
+            saveData('wellness_appointments', appointments);
+            
+            closeModal('booking-modal');
+            document.getElementById('booking-form').reset();
+            renderAppointments();
+            showNotification(`Appointment booked with ${doctor.name} on ${date} at ${time}.`, true);
+        });
+
+        // --- Appointments Page Logic ---
+
+        function renderAppointments() {
+            const listContainer = document.getElementById('my-appointments-list');
+            const userAppointments = appointments.filter(a => a.userId === activeUser.id);
+            
+            if (userAppointments.length === 0) {
+                listContainer.innerHTML = '<li class="no-appointments">No appointments booked yet. Book one on the Doctors page.</li>';
+                return;
+            }
+
+            listContainer.innerHTML = ''; // Clear previous list
+            
+            userAppointments.forEach(appt => {
+                const item = document.createElement('li');
+                item.className = 'appointment-item';
+                item.innerHTML = `
+                    <div class="appointment-details">
+                        <span><strong>Doctor:</strong> ${appt.doctorName} (${appt.specialty})</span>
+                        <span><strong>Date:</strong> ${appt.date} at ${appt.time}</span>
+                        <span><strong>Reason:</strong> ${appt.reason}</span>
+                    </div>
+                    <button class="cancel-btn" onclick="cancelAppointment(${appt.id})">Cancel</button>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        function cancelAppointment(apptId) {
+            const index = appointments.findIndex(a => a.id === apptId && a.userId === activeUser.id);
+
+            if (index > -1) {
+                const cancelledAppt = appointments[index];
+                appointments.splice(index, 1);
+                saveData('wellness_appointments', appointments);
+                renderAppointments();
+                showNotification(`Appointment with ${cancelledAppt.doctorName} cancelled successfully.`, false);
+            }
+        }
+
+        // --- Initialization ---
+
+        function init() {
+            // Check if a user is already logged in
+            if (activeUser) {
+                 // In a real app, you'd check a session token. Here, we just rely on activeUser being null or set.
+                 // For this simple localStorage implementation, we'll keep it simple and start at the login screen
+                 // unless the user data was somehow manually persisted. We rely on the initial check to keep the experience clean.
+            }
+
+            // Simple check to render the correct view on load
+            if (activeUser) {
+                renderApp();
+            } else {
+                document.getElementById('auth-view').style.display = 'flex';
+            }
+        }
+
+        // Attach event listener for closing modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('booking-modal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        init();
+    </script>
+
+</body>
+</html>
